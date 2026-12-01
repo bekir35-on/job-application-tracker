@@ -100,6 +100,21 @@ def import_applications(path, source_path):
     return len(new_rows)
 
 
+def needs_follow_up(applications, today, days=14):
+    """Return applications still marked Applied after the given number of days."""
+    result = []
+    for app in applications:
+        if app["status"] != "Applied":
+            continue
+        try:
+            applied = date.fromisoformat(app["applied_date"])
+        except ValueError:
+            continue
+        if (today - applied).days >= days:
+            result.append(app)
+    return result
+
+
 def build_parser():
     """Define the commands the tool accepts."""
     parser = argparse.ArgumentParser(description="Track job applications.")
@@ -117,6 +132,8 @@ def build_parser():
     update_parser.add_argument("status", choices=STATUSES, help="new status")
     import_parser = subparsers.add_parser("import", help="add applications from another CSV file")
     import_parser.add_argument("file", help="path to the CSV file")
+    remind_parser = subparsers.add_parser("remind", help="show applications that need a follow-up")
+    remind_parser.add_argument("--days", type=int, default=14, help="days without a reply (default 14)")
     return parser
 
 
@@ -145,6 +162,12 @@ def main():
             return
         count = import_applications(DATA_FILE, source)
         print(f"Imported {count} applications into {DATA_FILE}")
+    elif args.command == "remind":
+        waiting = needs_follow_up(load_applications(active_file()), date.today(), args.days)
+        if not waiting:
+            print(f"No applications have waited {args.days} days or more.")
+        for app in waiting:
+            print(f"{app['id']:>3}  applied {app['applied_date']}  {app['company']} - {app['role']}")
 
 
 if __name__ == "__main__":

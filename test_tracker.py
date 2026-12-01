@@ -2,6 +2,7 @@
 
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 from tracker import (
@@ -9,6 +10,7 @@ from tracker import (
     filter_by_status,
     import_applications,
     load_applications,
+    needs_follow_up,
     next_id,
     update_status,
 )
@@ -82,6 +84,23 @@ class TrackerTests(unittest.TestCase):
         saved = load_applications(self.path)
         self.assertEqual([app["status"] for app in saved], ["Applied", "Applied"])
         self.assertEqual(saved[0]["source"], "")
+
+    def test_needs_follow_up_finds_old_applied_records(self):
+        applications = [
+            {"id": "1", "status": "Applied", "applied_date": "2026-11-10"},
+            {"id": "2", "status": "Applied", "applied_date": "2026-11-25"},
+            {"id": "3", "status": "Rejected", "applied_date": "2026-10-01"},
+            {"id": "4", "status": "Applied", "applied_date": "2026-11-17"},
+        ]
+        result = needs_follow_up(applications, date(2026, 12, 1))
+        self.assertEqual([app["id"] for app in result], ["1", "4"])
+
+    def test_needs_follow_up_skips_missing_or_unreadable_dates(self):
+        applications = [
+            {"id": "1", "status": "Applied", "applied_date": ""},
+            {"id": "2", "status": "Applied", "applied_date": "17 Aug 2026"},
+        ]
+        self.assertEqual(needs_follow_up(applications, date(2026, 12, 1)), [])
 
 
 if __name__ == "__main__":
