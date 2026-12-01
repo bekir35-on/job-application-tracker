@@ -10,7 +10,7 @@ Job seekers who want a simple and private way to track applications without an o
 
 ## Built with
 
-Python 3 and its standard library: `argparse`, `csv`, `collections`, `datetime` and `pathlib`. No external packages are needed.
+Python 3 and its standard library: `argparse`, `csv`, `collections`, `datetime`, `html` and `pathlib`. No external packages are needed.
 
 ## How to run
 
@@ -31,19 +31,17 @@ python3 tracker.py list
 | `python3 tracker.py update 1 "In process"` | Changes the status of an application |
 | `python3 tracker.py import old_list.csv` | Adds applications from another CSV file. Each row gets a new number, and an empty or unknown status becomes `Applied` |
 | `python3 tracker.py remind` | Shows applications still marked `Applied` after 14 days, so you know who to follow up with. Use `--days 21` to change the number of days |
+| `python3 tracker.py report` | Saves a short HTML report to `data/report.html`: totals by status, follow-ups and all applications. To get a PDF, open it in a browser and choose Print > Save as PDF |
 
 ## Data and privacy
 
 `data/sample_applications.csv` contains made-up examples.
 
-New applications are saved to `data/applications.csv`. This file is listed in `.gitignore`, so your real data stays on your computer.
+New applications are saved to `data/applications.csv`, and the report is saved to `data/report.html`. Both files are listed in `.gitignore`, so your real data stays on your computer.
 
 ## Planned work
+
 See [ROADMAP.md](ROADMAP.md) for the full plan.
-
-
-- Export a PDF report
-
 
 ## License
 

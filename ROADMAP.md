@@ -12,12 +12,9 @@ This file lists the work I plan for the tracker. I add one small feature at a ti
 - [x] Filter the list by status (`list --status`)
 - [x] Import applications from an existing CSV file (`import`)
 - [x] Show follow-up reminders for applications with no reply after 14 days (`remind`)
+- [x] Create a short report that can be saved as PDF from the browser (`report`)
 
 ## Next
 
-- [ ] Export a short PDF report
-
-## Ideas for later
-
-- Count applications per week
-- Search by company name
+- [ ] Count applications per week
+- [ ] Search by company name
