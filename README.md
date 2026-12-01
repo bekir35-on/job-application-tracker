@@ -29,6 +29,7 @@ python3 tracker.py list
 | `python3 tracker.py stats` | Shows the total and the number for each status |
 | `python3 tracker.py add "Company" "Role" --source "Reed" --notes "Short note"` | Saves a new application |
 | `python3 tracker.py update 1 "In process"` | Changes the status of an application |
+| `python3 tracker.py import old_list.csv` | Adds applications from another CSV file. Each row gets a new number, and an empty or unknown status becomes `Applied` |
 
 ## Data and privacy
 
@@ -40,7 +41,6 @@ New applications are saved to `data/applications.csv`. This file is listed in `.
 See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 
-- Import applications from an existing CSV file
 - Export a PDF report
 - Add follow-up reminders
 
