@@ -30,6 +30,7 @@ python3 tracker.py list
 | `python3 tracker.py add "Company" "Role" --source "Reed" --notes "Short note"` | Saves a new application |
 | `python3 tracker.py update 1 "In process"` | Changes the status of an application |
 | `python3 tracker.py import old_list.csv` | Adds applications from another CSV file. Each row gets a new number, and an empty or unknown status becomes `Applied` |
+| `python3 tracker.py remind` | Shows applications still marked `Applied` after 14 days, so you know who to follow up with. Use `--days 21` to change the number of days |
 
 ## Data and privacy
 
@@ -42,7 +43,6 @@ See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 
 - Export a PDF report
-- Add follow-up reminders
 
 
 ## License

@@ -11,10 +11,10 @@ This file lists the work I plan for the tracker. I add one small feature at a ti
 - [x] Automated tests with `unittest`
 - [x] Filter the list by status (`list --status`)
 - [x] Import applications from an existing CSV file (`import`)
+- [x] Show follow-up reminders for applications with no reply after 14 days (`remind`)
 
 ## Next
 
-- [ ] Show follow-up reminders for applications with no reply after 14 days
 - [ ] Export a short PDF report
 
 ## Ideas for later
