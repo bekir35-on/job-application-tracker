@@ -86,6 +86,20 @@ def update_status(path, application_id, status):
     return None
 
 
+def import_applications(path, source_path):
+    """Add applications from another CSV file and return how many were added."""
+    applications = load_applications(path) if path.exists() else []
+    new_rows = load_applications(source_path)
+    for row in new_rows:
+        application = {field: row.get(field) or "" for field in FIELDS}
+        application["id"] = next_id(applications)
+        if application["status"] not in STATUSES:
+            application["status"] = "Applied"
+        applications.append(application)
+    save_applications(path, applications)
+    return len(new_rows)
+
+
 def build_parser():
     """Define the commands the tool accepts."""
     parser = argparse.ArgumentParser(description="Track job applications.")
@@ -101,6 +115,8 @@ def build_parser():
     update_parser = subparsers.add_parser("update", help="change an application status")
     update_parser.add_argument("id", help="application number")
     update_parser.add_argument("status", choices=STATUSES, help="new status")
+    import_parser = subparsers.add_parser("import", help="add applications from another CSV file")
+    import_parser.add_argument("file", help="path to the CSV file")
     return parser
 
 
@@ -122,6 +138,13 @@ def main():
             print(f"Updated application {application['id']}: {application['status']}")
         else:
             print(f"No application found with id {args.id}")
+    elif args.command == "import":
+        source = Path(args.file)
+        if not source.exists():
+            print(f"File not found: {source}")
+            return
+        count = import_applications(DATA_FILE, source)
+        print(f"Imported {count} applications into {DATA_FILE}")
 
 
 if __name__ == "__main__":

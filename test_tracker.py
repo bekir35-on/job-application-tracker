@@ -4,7 +4,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tracker import add_application, filter_by_status, load_applications, next_id, update_status
+from tracker import (
+    add_application,
+    filter_by_status,
+    import_applications,
+    load_applications,
+    next_id,
+    update_status,
+)
 
 
 class TrackerTests(unittest.TestCase):
@@ -51,6 +58,30 @@ class TrackerTests(unittest.TestCase):
     def test_filter_by_status_returns_empty_list_when_no_match(self):
         applications = [{"id": "1", "status": "Applied"}]
         self.assertEqual(filter_by_status(applications, "Offer"), [])
+
+    def write_source_file(self, text):
+        source = Path(self.folder.name) / "old_applications.csv"
+        source.write_text(text, encoding="utf-8")
+        return source
+
+    def test_import_applications_adds_rows_with_new_ids(self):
+        add_application(self.path, "Acme", "Analyst", "Reed", "")
+        source = self.write_source_file(
+            "id,company,role,status\n1,Beta Ltd,Data Officer,Rejected\n2,Gamma Co,MI Analyst,Applied\n"
+        )
+        count = import_applications(self.path, source)
+        saved = load_applications(self.path)
+        self.assertEqual(count, 2)
+        self.assertEqual([app["id"] for app in saved], ["1", "2", "3"])
+        self.assertEqual(saved[1]["company"], "Beta Ltd")
+        self.assertEqual(saved[1]["status"], "Rejected")
+
+    def test_import_applications_fixes_missing_or_unknown_status(self):
+        source = self.write_source_file("company,role,status\nBeta Ltd,Data Officer,\nGamma Co,MI Analyst,Waiting\n")
+        import_applications(self.path, source)
+        saved = load_applications(self.path)
+        self.assertEqual([app["status"] for app in saved], ["Applied", "Applied"])
+        self.assertEqual(saved[0]["source"], "")
 
 
 if __name__ == "__main__":
