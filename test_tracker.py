@@ -7,6 +7,7 @@ from pathlib import Path
 
 from tracker import (
     add_application,
+    build_report,
     filter_by_status,
     import_applications,
     load_applications,
@@ -101,6 +102,27 @@ class TrackerTests(unittest.TestCase):
             {"id": "2", "status": "Applied", "applied_date": "17 Aug 2026"},
         ]
         self.assertEqual(needs_follow_up(applications, date(2026, 12, 1)), [])
+
+    def make_application(self, app_id, company, status, applied_date):
+        return {"id": app_id, "company": company, "role": "Analyst", "status": status, "applied_date": applied_date}
+
+    def test_build_report_shows_totals_and_follow_ups(self):
+        applications = [
+            self.make_application("1", "Acme", "Applied", "2026-11-01"),
+            self.make_application("2", "Beta Ltd", "Rejected", "2026-11-05"),
+            self.make_application("3", "Gamma Co", "Applied", "2026-11-28"),
+        ]
+        report = build_report(applications, date(2026, 12, 1))
+        self.assertIn("Total applications: 3.", report)
+        self.assertIn("<tr><td>Applied</td><td>2</td></tr>", report)
+        self.assertIn("<li>Acme - Analyst (applied 2026-11-01)</li>", report)
+        self.assertNotIn("<li>Gamma Co", report)
+
+    def test_build_report_escapes_special_characters(self):
+        applications = [self.make_application("1", "Smith & Sons <Ltd>", "Offer", "2026-11-01")]
+        report = build_report(applications, date(2026, 12, 1))
+        self.assertIn("Smith &amp; Sons &lt;Ltd&gt;", report)
+        self.assertNotIn("<Ltd>", report)
 
 
 if __name__ == "__main__":

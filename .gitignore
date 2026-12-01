@@ -5,6 +5,7 @@ __pycache__/
 
 # Private data: never commit real applications
 data/applications.csv
+data/report.html
 .env
 
 # macOS

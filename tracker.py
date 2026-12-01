@@ -4,6 +4,7 @@ import argparse
 import csv
 from collections import Counter
 from datetime import date
+from html import escape
 from pathlib import Path
 
 DATA_FILE = Path("data/applications.csv")
@@ -115,6 +116,46 @@ def needs_follow_up(applications, today, days=14):
     return result
 
 
+def build_report(applications, today):
+    """Return a short HTML report: totals by status, follow-ups and all applications."""
+    counts = Counter(app["status"] for app in applications)
+    status_rows = "".join(
+        f"<tr><td>{escape(status)}</td><td>{count}</td></tr>" for status, count in counts.most_common()
+    )
+    follow_ups = "".join(
+        f"<li>{escape(app['company'])} - {escape(app['role'])} (applied {escape(app['applied_date'])})</li>"
+        for app in needs_follow_up(applications, today)
+    ) or "<li>None</li>"
+    app_rows = "".join(
+        f"<tr><td>{escape(app['id'])}</td><td>{escape(app['company'])}</td><td>{escape(app['role'])}</td>"
+        f"<td>{escape(app['status'])}</td><td>{escape(app['applied_date'])}</td></tr>"
+        for app in applications
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job application report</title>
+<style>
+body {{ font-family: Arial, sans-serif; margin: 40px; }}
+table {{ border-collapse: collapse; margin-bottom: 20px; }}
+th, td {{ border: 1px solid #999; padding: 4px 10px; text-align: left; }}
+</style>
+</head>
+<body>
+<h1>Job application report</h1>
+<p>Created on {today.isoformat()}. Total applications: {len(applications)}.</p>
+<h2>By status</h2>
+<table><tr><th>Status</th><th>Count</th></tr>{status_rows}</table>
+<h2>Follow up (no reply after 14 days)</h2>
+<ul>{follow_ups}</ul>
+<h2>All applications</h2>
+<table><tr><th>#</th><th>Company</th><th>Role</th><th>Status</th><th>Applied</th></tr>{app_rows}</table>
+</body>
+</html>
+"""
+
+
 def build_parser():
     """Define the commands the tool accepts."""
     parser = argparse.ArgumentParser(description="Track job applications.")
@@ -134,6 +175,8 @@ def build_parser():
     import_parser.add_argument("file", help="path to the CSV file")
     remind_parser = subparsers.add_parser("remind", help="show applications that need a follow-up")
     remind_parser.add_argument("--days", type=int, default=14, help="days without a reply (default 14)")
+    report_parser = subparsers.add_parser("report", help="save a short HTML report")
+    report_parser.add_argument("--output", default="data/report.html", help="where to save the report")
     return parser
 
 
@@ -168,6 +211,10 @@ def main():
             print(f"No applications have waited {args.days} days or more.")
         for app in waiting:
             print(f"{app['id']:>3}  applied {app['applied_date']}  {app['company']} - {app['role']}")
+    elif args.command == "report":
+        output = Path(args.output)
+        output.write_text(build_report(load_applications(active_file()), date.today()), encoding="utf-8")
+        print(f"Report saved to {output}. To get a PDF, open it in a browser and choose Print > Save as PDF.")
 
 
 if __name__ == "__main__":
